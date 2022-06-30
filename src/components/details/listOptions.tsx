@@ -1,0 +1,152 @@
+import { onSnapshot } from 'mobx-state-tree';
+import * as React from 'react';
+import { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Dimensions, Pressable } from 'react-native';
+import AnimatedCheckbox from 'react-native-checkbox-reanimated';
+import { RadioButton, Checkbox } from 'react-native-paper';
+import { useStores } from '../../models/rootStore';
+import { clickhaptic, Colors, Fonts, formatter } from '../../tools';
+export interface ListOptionsProps {
+    list?: {
+        option: string,
+        price: number,
+        id: number
+    }[],
+    _values?: string[],
+    title?: string,
+    i?: number,
+    id?: string,
+    pr_id?: string,
+    max?: number,
+    ct_id?:string
+}
+const { width, height } = Dimensions.get("screen")
+export function ListOptionsAdaptive({ list,ct_id, pr_id, _values, id, max, title, i }: ListOptionsProps) {
+    const [options, setOptions] = useState<any>();
+    const [values, setValues] = useState<any>(_values);
+    const { OptionsStore } = useStores();
+    useEffect(() => {
+        let dispose = onSnapshot(OptionsStore, (snap) => {
+            setOptions(snap.list)
+        })
+        return () => dispose()
+    }, [])
+    return (
+        <View key={i} style={styles.listRadios}>
+            <Text allowFontScaling={false} style={styles.listRadioTitle}>
+                {title}
+            </Text>
+            {
+                (list || []).map((s, u) => (
+                    <CheckBox max={max as number} ct_id={ct_id as string} pr_id={pr_id} key={u} id={s.id} price={s.price} setValues={setValues} option={s.option} values={values} i={i as any} />
+                ))
+            }
+        </View>
+    );
+}
+const CheckBox = ({
+    option,
+    values,
+    ct_id,
+    i,
+    id,
+    price,
+    pr_id,
+    max,
+    setValues
+}: {
+    id: number,
+    values: any[]
+    option: any,
+    ct_id:string,
+    price: number,
+    i: number,
+    setValues: any,
+    pr_id?: string,
+    max?: number
+}) => {
+    const { OptionsStore } = useStores()
+    const [value, setValue] = useState(false)
+    useEffect(() => {
+       let ifexist = OptionsStore.list?.findIndex(s => s.id == String(id) && s.product_id == pr_id) != -1;
+       setValue(ifexist)
+        let dispose = onSnapshot(OptionsStore, (snap) => {
+            let list  = snap.list?.filter(w=>w.product_id == pr_id)
+            let exist = list?.findIndex(s => s.id == String(id)) != -1;
+            setValue(exist)
+            // console.log(snap.list);
+        })
+        return () => dispose();
+    }, [])
+    return (
+        <View
+            style={{
+                width: "100%",
+                flexDirection: "row",
+                justifyContent: "flex-start",
+                alignItems: "center",
+                marginTop: 10
+            }}>
+            <Pressable onPress={() => {
+                OptionsStore.addOption({
+                    id:String(id),
+                    category_id:String(ct_id),
+                    product_id:String(pr_id),
+                    name:option,
+                    price:price
+                }, max as number)
+                .then(e=>clickhaptic())
+                .catch(s=>{
+                    // console.log(s)
+                    })
+            }} style={styles.checkbox}>
+                <AnimatedCheckbox
+                    checked={value}
+                    highlightColor={Colors.darkBlue}
+                    checkmarkColor="#ffffff"
+                    boxOutlineColor={Colors.darkBlue}
+                />
+            </Pressable>
+            <Pressable onPress={() => {
+                OptionsStore.addOption({
+                    id:String(id),
+                    category_id:String(ct_id),
+                    product_id:String(pr_id),
+                    name:option,
+                    price:price
+                }, max as number)
+                .then(e=>clickhaptic())
+                .catch(s=>console.log(s))
+            }} style={{
+                marginHorizontal: 5
+            }}>
+                <Text>{option + " " + formatter.format(price)}</Text>
+            </Pressable>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    checkbox: {
+        width: 30,
+        height: 30
+    },
+    listRadios: {
+        width: width * .85,
+        minHeight: 100,
+        marginVertical: 10,
+        //  backgroundColor:"#ccc",
+        flexDirection: "column",
+        justifyContent: "flex-start",
+        alignItems: "flex-start"
+    },
+    listRadioTitle: {
+        textAlign: "left",
+        fontFamily: Fonts.regular,
+        fontSize: 14,
+        color: Colors.darkBlue,
+        marginVertical: 5,
+        flexWrap: "wrap"
+        // marginHorizontal:3
+    },
+})

@@ -1,0 +1,134 @@
+diff --git a/node_modules/appcenter/.eslintignore b/node_modules/appcenter/.eslintignore
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/.eslintrc b/node_modules/appcenter/.eslintrc
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/AppCenter.d.ts b/node_modules/appcenter/AppCenter.d.ts
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/AppCenter.js b/node_modules/appcenter/AppCenter.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/LICENSE b/node_modules/appcenter/LICENSE
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/README.md b/node_modules/appcenter/README.md
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/__tests__/AppCenter.test.js b/node_modules/appcenter/__tests__/AppCenter.test.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/android/build.gradle b/node_modules/appcenter/android/build.gradle
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/android/src/main/AndroidManifest.xml b/node_modules/appcenter/android/src/main/AndroidManifest.xml
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/android/src/main/java/com/microsoft/appcenter/reactnative/appcenter/AppCenterReactNativeModule.java b/node_modules/appcenter/android/src/main/java/com/microsoft/appcenter/reactnative/appcenter/AppCenterReactNativeModule.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/android/src/main/java/com/microsoft/appcenter/reactnative/appcenter/AppCenterReactNativePackage.java b/node_modules/appcenter/android/src/main/java/com/microsoft/appcenter/reactnative/appcenter/AppCenterReactNativePackage.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/android/src/main/java/com/microsoft/appcenter/reactnative/appcenter/ReactNativeUtils.java b/node_modules/appcenter/android/src/main/java/com/microsoft/appcenter/reactnative/appcenter/ReactNativeUtils.java
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/appcenter-log.js b/node_modules/appcenter/appcenter-log.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/ios/AppCenterReactNative.xcodeproj/project.pbxproj b/node_modules/appcenter/ios/AppCenterReactNative.xcodeproj/project.pbxproj
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/ios/AppCenterReactNative/._AppCenterReactNative.m b/node_modules/appcenter/ios/AppCenterReactNative/._AppCenterReactNative.m
+new file mode 100755
+index 0000000..e2002a2
+Binary files /dev/null and b/node_modules/appcenter/ios/AppCenterReactNative/._AppCenterReactNative.m differ
+diff --git a/node_modules/appcenter/ios/AppCenterReactNative/AppCenterReactNative.h b/node_modules/appcenter/ios/AppCenterReactNative/AppCenterReactNative.h
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/ios/AppCenterReactNative/AppCenterReactNative.m b/node_modules/appcenter/ios/AppCenterReactNative/AppCenterReactNative.m
+old mode 100644
+new mode 100755
+index 85a2b1a..48684f4
+--- a/node_modules/appcenter/ios/AppCenterReactNative/AppCenterReactNative.m
++++ b/node_modules/appcenter/ios/AppCenterReactNative/AppCenterReactNative.m
+@@ -94,36 +94,36 @@ + (void)register
+                   resolver:(RCTPromiseResolveBlock)resolve
+                   rejecter:(RCTPromiseRejectBlock)reject)
+ {
+-    MSACCustomProperties *customProperties = [MSACCustomProperties new];
+-    for (NSString *key in properties) {
+-        id valueObject = [properties objectForKey:key];
+-        if (valueObject && [valueObject isKindOfClass:[NSDictionary class]]) {
+-            NSDictionary *valueDict = (NSDictionary *) valueObject;
+-            id type = [valueDict objectForKey:@"type"];
+-            id value = [valueDict objectForKey:@"value"];
+-            if (type && [type isKindOfClass:[NSString class]]) {
+-                NSString *typeString = (NSString *) type;
+-                if ([typeString isEqualToString:@"string"]) {
+-                    [customProperties setString:value forKey:key];
+-                }
+-                else if ([typeString isEqualToString:@"number"]) {
+-                    [customProperties setNumber:value forKey:key];
+-                }
+-                else if ([typeString isEqualToString:@"boolean"]) {
+-                    NSNumber *num = value;
+-                    [customProperties setBool:[num boolValue] forKey:key];
+-                }
+-                else if ([typeString isEqualToString:@"date-time"]) {
+-                    NSDate *date = [RCTConvert NSDate:value];
+-                    [customProperties setDate:date forKey:key];
+-                }
+-                else if ([typeString isEqualToString:@"clear"]) {
+-                    [customProperties clearPropertyForKey:key];
+-                }
+-            }
+-        }
+-    }
+-    [MSACAppCenter setCustomProperties:customProperties];
++//    MSACCustomProperties *customProperties = [MSACCustomProperties new];
++//    for (NSString *key in properties) {
++//        id valueObject = [properties objectForKey:key];
++//        if (valueObject && [valueObject isKindOfClass:[NSDictionary class]]) {
++//            NSDictionary *valueDict = (NSDictionary *) valueObject;
++//            id type = [valueDict objectForKey:@"type"];
++//            id value = [valueDict objectForKey:@"value"];
++//            if (type && [type isKindOfClass:[NSString class]]) {
++//                NSString *typeString = (NSString *) type;
++//                if ([typeString isEqualToString:@"string"]) {
++//                    [customProperties setString:value forKey:key];
++//                }
++//                else if ([typeString isEqualToString:@"number"]) {
++//                    [customProperties setNumber:value forKey:key];
++//                }
++//                else if ([typeString isEqualToString:@"boolean"]) {
++//                    NSNumber *num = value;
++//                    [customProperties setBool:[num boolValue] forKey:key];
++//                }
++//                else if ([typeString isEqualToString:@"date-time"]) {
++//                    NSDate *date = [RCTConvert NSDate:value];
++//                    [customProperties setDate:date forKey:key];
++//                }
++//                else if ([typeString isEqualToString:@"clear"]) {
++//                    [customProperties clearPropertyForKey:key];
++//                }
++//            }
++//        }
++//    }
++//    [MSACAppCenter setCustomProperties:customProperties];
+     resolve(nil);
+ }
+ 
+diff --git a/node_modules/appcenter/ios/appcenter-core.podspec b/node_modules/appcenter/ios/appcenter-core.podspec
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/react-native.config.js b/node_modules/appcenter/react-native.config.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/scripts/postlink.js b/node_modules/appcenter/scripts/postlink.js
+old mode 100644
+new mode 100755
+diff --git a/node_modules/appcenter/test/AppCenterMock.js b/node_modules/appcenter/test/AppCenterMock.js
+old mode 100644
+new mode 100755

@@ -1,0 +1,28 @@
+diff --git a/node_modules/@twotalltotems/react-native-otp-input/dist/index.js b/node_modules/@twotalltotems/react-native-otp-input/dist/index.js
+index 71580b8..60ce153 100644
+--- a/node_modules/@twotalltotems/react-native-otp-input/dist/index.js
++++ b/node_modules/@twotalltotems/react-native-otp-input/dist/index.js
+@@ -110,6 +110,9 @@ export default class OTPInputView extends Component {
+                 this.setState({
+                     selectedIndex: index
+                 });
++                if(this.props?.onFocus){
++                    this.props?.onFocus()
++                }
+             }
+         };
+         this.blurAllFields = () => {
+diff --git a/node_modules/@twotalltotems/react-native-otp-input/index.d.ts b/node_modules/@twotalltotems/react-native-otp-input/index.d.ts
+index aec5d5b..e8ab465 100644
+--- a/node_modules/@twotalltotems/react-native-otp-input/index.d.ts
++++ b/node_modules/@twotalltotems/react-native-otp-input/index.d.ts
+@@ -71,7 +71,9 @@ declare module '@twotalltotems/react-native-otp-input' {
+     placeholderTextColor?: string;
+     /**
+      * Style of the OTP container view
++     * 
+      */
++    onFocus: (ev:string)=>void;
+     style?: ViewStyle;
+     /**
+      * The highlight (and cursor on iOS) color of the text input.

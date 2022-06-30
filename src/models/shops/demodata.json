@@ -1,0 +1,52 @@
+[
+    {
+        "id": "1234232544353",
+        "city": "Москва",
+        "route": "Петровка, 2",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "3414254",
+        "city": "Москва",
+        "route": "Петровка, 2",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "1212312321",
+        "city": "Москва",
+        "route": "Петровка, 2",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "0909090123",
+        "city": "Москва",
+        "route": "Петровка, 2",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "567457574657",
+        "city": "Москва",
+        "route": "Петровка, 2",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    }
+]

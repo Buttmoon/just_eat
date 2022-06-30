@@ -1,0 +1,14 @@
+diff --git a/node_modules/@types/react-native-dotenv/index.d.ts b/node_modules/@types/react-native-dotenv/index.d.ts
+index 7c56c10..1fa58ad 100644
+--- a/node_modules/@types/react-native-dotenv/index.d.ts
++++ b/node_modules/@types/react-native-dotenv/index.d.ts
+@@ -5,7 +5,8 @@
+ // TypeScript Version: 3.0
+ 
+ interface Env {
+-    [name: string]: string;
++    PASSWORD_TINKOFF: string; TERMINAL_TINKOFF: string; MERCHANT_ID_TINKOFF: string; PUBLIC_KEY_TINKOFF : string;
++    TERMINAL_KEY_TINKOFF_PRO: string; PASSWORD_TINKOFF_PRO: string; PUBLIC_KEY_TINKOFF_PRO: string;
+ }
+ 
+ declare const env: Env;

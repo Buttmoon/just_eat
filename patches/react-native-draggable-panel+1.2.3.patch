@@ -1,0 +1,50 @@
+diff --git a/node_modules/react-native-draggable-panel/dist/DraggablePanel.d.ts b/node_modules/react-native-draggable-panel/dist/DraggablePanel.d.ts
+index c12a671..cf06826 100644
+--- a/node_modules/react-native-draggable-panel/dist/DraggablePanel.d.ts
++++ b/node_modules/react-native-draggable-panel/dist/DraggablePanel.d.ts
+@@ -1,8 +1,15 @@
+ import * as React from 'react';
+ import { ReactNode } from 'react';
++import { Animated, ScrollView } from 'react-native';
++/**
++ * @param setScroll:(y:number) => void 
++ */
+ export declare type ReactNativeDraggablePanelRef = {
+     show: () => void;
+     hide: () => void;
++    setScroll: (y:number) => void,
++    animatedValue:Animated.Value,
++    scrollViewRef:React.MutableRefObject<ScrollView>
+ };
+ declare type Props = {
+     children: ReactNode;
+diff --git a/node_modules/react-native-draggable-panel/dist/DraggablePanel.js b/node_modules/react-native-draggable-panel/dist/DraggablePanel.js
+index c722281..6623625 100644
+--- a/node_modules/react-native-draggable-panel/dist/DraggablePanel.js
++++ b/node_modules/react-native-draggable-panel/dist/DraggablePanel.js
+@@ -2,7 +2,7 @@ import * as React from 'react';
+ import { Animated, Dimensions, Modal, Platform, ScrollView, StyleSheet, TouchableWithoutFeedback, View, } from 'react-native';
+ const SCREEN_HEIGHT = Dimensions.get('window').height;
+ const DEFAULT_PANEL_HEIGHT = SCREEN_HEIGHT - 100;
+-export const DraggablePanel = React.forwardRef(({ visible = false, animationDuration = 500, expandable = false, hideOnPressOutside = true, overlayBackgroundColor = 'black', overlayOpacity = 0.8, borderRadius = 0, initialHeight = DEFAULT_PANEL_HEIGHT / 2, hideOnBackButtonPressed = true, hideable = true, onDismiss, children, }, ref) => {
++export const DraggablePanel = React.forwardRef(({ visible = false, animationDuration = 300, expandable = false, hideOnPressOutside = true, overlayBackgroundColor = '#444', overlayOpacity = 0.8, borderRadius = 0, initialHeight = DEFAULT_PANEL_HEIGHT / 2, hideOnBackButtonPressed = true, hideable = true, onDismiss, children, }, ref) => {
+     const [animatedValue] = React.useState(new Animated.Value(0));
+     const [popupVisible, togglePopupVisibility] = React.useState(false);
+     const [animating, setAnimating] = React.useState(false);
+@@ -68,9 +68,16 @@ export const DraggablePanel = React.forwardRef(({ visible = false, animationDura
+             hide();
+         }
+     };
++    const setScroll = (y)=>{
++        // console.log("ok");
++        animatedValue.setValue(1 - Math.floor(y) / Math.floor(SCREEN_HEIGHT));
++    }
+     React.useImperativeHandle(ref, () => ({
+         show,
+         hide,
++        setScroll,
++        animatedValue,
++        scrollViewRef
+     }));
+     const onScroll = (event) => {
+         if (!animating) {

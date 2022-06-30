@@ -1,0 +1,172 @@
+[
+    {
+        "id": "1234232544353",
+        "city": "Москва",
+        "route": "Малышева, 1",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "3414254",
+        "city": "Москва",
+        "route": "Малышева, 2",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "1212312321",
+        "city": "Москва",
+        "route": "Малышева, 3",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "0909090123",
+        "city": "Москва",
+        "route": "Малышева, 4",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "567457574657",
+        "city": "Москва",
+        "route": "Малышева, 15",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "567457574657",
+        "city": "Москва",
+        "route": "Малышева, 25",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674575754657",
+        "city": "Москва",
+        "route": "Малышева, 51",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674157574657",
+        "city": "Москва",
+        "route": "Малышева, 52",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674575714657",
+        "city": "Москва",
+        "route": "Малышева, 53",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674575742657",
+        "city": "Москва",
+        "route": "Малышева, 45",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "567457574657",
+        "city": "Москва",
+        "route": "Малышева, 15",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "56745757422657",
+        "city": "Москва",
+        "route": "Малышева, 12",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "56745757464357",
+        "city": "Москва",
+        "route": "Малышева, 25",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674575741657",
+        "city": "Москва",
+        "route": "Малышева, 55",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674575746157",
+        "city": "Москва",
+        "route": "Малышева, 25",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674575746537",
+        "city": "Москва",
+        "route": "Малышева, 52",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    },
+    {
+        "id": "5674575746517",
+        "city": "Москва",
+        "route": "Малышева, 15",
+        "corpos": "2",
+        "home": "2",
+        "appartement": "125",
+        "etage": "6",
+        "status":false
+    }
+]

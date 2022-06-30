@@ -1,0 +1,29 @@
+diff --git a/node_modules/react-native-scroll-menu/lib/index.js b/node_modules/react-native-scroll-menu/lib/index.js
+index f65de3b..fdaa32e 100644
+--- a/node_modules/react-native-scroll-menu/lib/index.js
++++ b/node_modules/react-native-scroll-menu/lib/index.js
+@@ -87,10 +87,14 @@ export default class ScrollingButtonMenu extends React.Component {
+                         items.map((route, i) => (
+                             <TouchableOpacity
+                                 style={[
++                                    {
++                                        marginLeft:i == 0 ? 12 : 0,
++                                        marginRight:i == items.length-1 ? 12 : 0,
++                                    },
+                                     styles.tabItem,
+                                     (index === route.id ? styles.tabItemFocused : {}),
+                                     (buttonStyle ? buttonStyle : false),
+-                                    (index === route.id && activeBackgroundColor ? {backgroundColor: activeBackgroundColor} : false),
++                                    (index === route.id && activeBackgroundColor ? {backgroundColor: activeBackgroundColor} : index == route.id ? {backgroundColor:"#13202F"} : false),
+                                 ]}
+                                 key={(route.id ? route.id : i).toString()}
+                                 onPress={() => this.setState({index: route.id}, () => setTimeout(() => {
+@@ -156,7 +160,7 @@ ScrollingButtonMenu.defaultProps = {
+ 
+ const styles = StyleSheet.create({
+     scrollArea: {
+-        paddingLeft: 20,
++        paddingLeft: 0,
+         paddingTop: 20,
+     },
+     scroll: {},

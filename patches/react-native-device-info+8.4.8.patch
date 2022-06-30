@@ -1,0 +1,35 @@
+diff --git a/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m b/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m
+index b3b58b6..78061e7 100644
+--- a/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m
++++ b/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m
+@@ -113,17 +113,16 @@ - (DeviceType) getDeviceType
+     switch ([[UIDevice currentDevice] userInterfaceIdiom]) {
+         case UIUserInterfaceIdiomPhone: return DeviceTypeHandset;
+         case UIUserInterfaceIdiomPad:
+-            if (TARGET_OS_MACCATALYST) {
+-                return DeviceTypeDesktop;
+-            }
++//            if (TARGET_OS_MACCATALYST) {
++//                return DeviceTypeDesktop;
++//            }
+             if (@available(iOS 14.0, *)) {
+-                if ([NSProcessInfo processInfo].isiOSAppOnMac) {
++                if ([NSProcessInfo processInfo]) {
+                     return DeviceTypeDesktop;
+                 }
+             }
+             return DeviceTypeTablet;
+         case UIUserInterfaceIdiomTV: return DeviceTypeTv;
+-        case UIUserInterfaceIdiomMac: return DeviceTypeDesktop;
+         default: return DeviceTypeUnknown;
+     }
+ }
+@@ -440,7 +439,7 @@ - (float) getFontScale {
+     if (traitCollection) {
+         __block NSString *contentSize = nil;
+         RCTUnsafeExecuteOnMainQueueSync(^{
+-            if (@available(iOS 10.0, tvOS 10.0, macCatalyst 13.0, *)) {
++            if (@available(iOS 10.0, tvOS 10.0, *)) {
+                 contentSize = traitCollection.preferredContentSizeCategory;
+             } else {
+                 // if we can't get contentSize, we'll fall back to 1.0

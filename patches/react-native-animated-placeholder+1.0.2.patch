@@ -1,0 +1,39 @@
+diff --git a/node_modules/react-native-animated-placeholder/AnimatedPlaceholder.js b/node_modules/react-native-animated-placeholder/AnimatedPlaceholder.js
+index 705df04..6e93dee 100644
+--- a/node_modules/react-native-animated-placeholder/AnimatedPlaceholder.js
++++ b/node_modules/react-native-animated-placeholder/AnimatedPlaceholder.js
+@@ -9,7 +9,9 @@ import Animated, {
+     useCode,
+     interpolate,
+     Easing,
+-    set
++    set,
++    interpolateNode,
++    EasingNode
+ } from 'react-native-reanimated';
+ import {
+     useValue,
+@@ -35,7 +37,7 @@ const AnimatedPlaceholder = props => {
+     useCode(() => {
+         return set(animatedValue, loop({
+             duration,
+-            easing: Easing.inOut(Easing.ease),
++            easing: EasingNode.inOut(EasingNode.ease),
+             boomerang: animationType === 'overlay' ? false : true
+         }));
+     }, [
+@@ -46,12 +48,12 @@ const AnimatedPlaceholder = props => {
+ 
+     if (layout) {
+         if (animationType === 'overlay') {
+-            interpolatedValue = interpolate(animatedValue, {
++            interpolatedValue = interpolateNode(animatedValue, {
+                 inputRange: [0, 1],
+                 outputRange: [-layout.width, layout.width]
+             });
+         } else {
+-            interpolatedValue = interpolate(animatedValue, {
++            interpolatedValue = interpolateNode(animatedValue, {
+                 inputRange: [0, 1],
+                 outputRange: [0, 1]
+             });

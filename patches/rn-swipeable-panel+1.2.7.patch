@@ -1,0 +1,36 @@
+diff --git a/node_modules/rn-swipeable-panel/dist/Panel.d.ts b/node_modules/rn-swipeable-panel/dist/Panel.d.ts
+index 0368e4c..0623218 100644
+--- a/node_modules/rn-swipeable-panel/dist/Panel.d.ts
++++ b/node_modules/rn-swipeable-panel/dist/Panel.d.ts
+@@ -16,6 +16,8 @@ declare type SwipeablePanelProps = {
+     smallPanelHeight?: number;
+     noBar?: boolean;
+     barStyle?: object;
++    showHeader?:boolean,
++    Header?:JSX.Element,
+     barContainerStyle?: object;
+     allowTouchOutside?: boolean;
+     scrollViewProps?: ScrollViewProps;
+diff --git a/node_modules/rn-swipeable-panel/src/Panel.tsx b/node_modules/rn-swipeable-panel/src/Panel.tsx
+index 6eb28e4..3f81f90 100644
+--- a/node_modules/rn-swipeable-panel/src/Panel.tsx
++++ b/node_modules/rn-swipeable-panel/src/Panel.tsx
+@@ -32,6 +32,8 @@ type SwipeablePanelProps = {
+   noBackgroundOpacity?: boolean;
+   style?: object;
+   closeRootStyle?: object;
++  showHeader?:boolean,
++  Header?:JSX.Element,
+   closeIconStyle?: object;
+   closeOnTouchOutside?: boolean;
+   onlyLarge?: boolean;
+@@ -255,6 +257,9 @@ class SwipeablePanel extends Component<SwipeablePanelProps, SwipeablePanelState>
+           {this.props.showCloseButton && (
+             <Close rootStyle={closeRootStyle} iconStyle={closeIconStyle} onPress={this.props.onClose} />
+           )}
++          {this.props.showHeader && (
++            this.props.Header
++          )}
+           <ScrollView
+             onTouchStart={() => {
+               return false;

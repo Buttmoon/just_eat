@@ -1,0 +1,538 @@
+diff --git a/node_modules/rn-asdk-tinkoff/index.ts b/node_modules/rn-asdk-tinkoff/index.ts
+index 0f97654..730e3c5 100644
+--- a/node_modules/rn-asdk-tinkoff/index.ts
++++ b/node_modules/rn-asdk-tinkoff/index.ts
+@@ -4,6 +4,7 @@
+  * Copyright © 2018 Ilya Trikoz. All rights reserved.
+  */
+ 
++import { string } from 'mobx-state-tree/dist/internal';
+ import { NativeModules } from 'react-native';
+ 
+ interface MarketplaceParams {
+@@ -47,14 +48,31 @@ interface PayGeneralParams {
+      * Receipt DATA
+      * https://oplata.tinkoff.ru for object type
+      */
+-    receiptData?: object
++      //@{@"Email":@"a@test.ru", @"Taxation":@"osn",@"Items":@[@{@"Name":@"Название товара //1",@"Price":@100,@"Quantity":@1, @"Amount":@10000, @"Tax":@"vat0"},@{@"Name":@"Название товара //2",@"Price":@100,@"Quantity":@1,@"Amount":@10000, @"Tax":@"vat0"}]}
++
++    receiptData?: {
++        Taxation:string | "osn",
++        Email:string,
++        Items:Array<{
++            Name:string,
++            Price:string,
++            Quantity:string,
++            Amount:string,
++            Tax:string | "vat0"
++        }>
++    } | Object
+     /**
+      * Advanced payment data
+      * any object, can be empty
+      */
+     additionalPaymentData?: object
+ }
+-
++export enum cardCheckType {
++    NO="NO",
++    HOLD="HOLD",
++    TREEDS="3DS",
++    TREEDSHOLD="3DSHOLD"
++}
+ export interface PayWithCardParams extends PayGeneralParams, MarketplaceParams {
+     
+     /**
+@@ -158,7 +176,18 @@ export interface PaymentInfo {
+      */
+     amount: number
+ }
+-
++export enum PaymentInfoStatus {
++    CHECKING="3DS_CHECKING",
++    CHECKIED="3DS_CHECKED",
++    LOOP_CHECKING="LOOP_CHECKING",
++    LOOP_CHECKED="LOOP_CHECKED",
++    AUTHORIZING="AUTHORIZING",
++    FORMSHOWED="FORMSHOWED",
++    NEW="NEW",
++    AUTHORIZED="AUTHORIZED",
++    COMPLETED="COMPLETED",
++    REJECTED="REJECTED"
++}
+ export interface ChargePaymentParams {
+     /**
+      * Payment identidier
+@@ -187,12 +216,22 @@ export type RemoveCardParams = {
+      */
+     cardId: string
+ };
+-
++export enum navigationBarStyles {
++    default = "default",
++    black = "black",
++    blackOpaque = "blackOpaque",
++    translucent = "translucent",
++}
+ export interface ASDKDesignConfiguration {
+     /**
+      * Label of pay button
++     * @argument navigationBarColor:string RGBA COLOR 
++     * @argument navigationBarItemsTextColor: RGBA COLOR 
+      */
+-    payButtonTitle?: string
++    payButtonTitle?: string,
++    navigationBarColor?: string,
++    navigationBarStyle?: navigationBarStyles,
++    navigationBarItemsTextColor?: string
+ }
+ 
+ export interface ASDKTinkoffParams {
+@@ -250,7 +289,46 @@ export class ASDKTinkoff {
+     async isApplePayAvailable(): Promise<boolean> {
+         return NativeModules.RNASDKTinkoff.isApplePayAvailable();
+     }
+-
++    /**
++     * Attach card form
++     */
++    //  formTitle:[params objectForKey:@"formTitle"]
++    //  formHeader:[params objectForKey:@"formHeader"]
++    //  description:[params objectForKey:@"description"]
++    //  email:[params objectForKey:@"email"]
++    //  cardCheckType:[params objectForKey:@"cardCheckType"]
++    //  customerKey:[params objectForKey:@"customerKey"]
++    //  additionalData:[params objectForKey:@"receiptData"]
++    showPanel(){
++        return NativeModules.JApanel.panel()
++    }
++    AttachCard({
++        formTitle,
++        formHeader,
++        description,
++        email,
++        cardCheckType,
++        customerKey,
++        additionalData,
++    }: {
++        formTitle?:string,
++        formHeader?:string,
++        description?:string,
++        email?:string,
++        cardCheckType?:cardCheckType | "NO",
++        customerKey:string,
++        additionalData?:Object|{Email:string, Phone:string}
++    }): Promise<{ cardId: string } | null> {
++        return NativeModules.RNASDKTinkoff.AttachCard({
++            formTitle,
++            formHeader,
++            description,
++            email,
++            cardCheckType,
++            customerKey,
++            additionalData
++        })
++    }
+     /**
+      * Open modal view with payment form
+      */
+@@ -273,6 +351,21 @@ export class ASDKTinkoff {
+         })
+     }
+ 
++//     amount:[params objectForKey:@"amount"]
++//     orderId:[params objectForKey:@"orderId"]
++// description:[params objectForKey:@"description"]
++// customerKey:[params objectForKey:@"customerKey"]
++//   sendEmail:true
++//       email:[params objectForKey:@"email"]
++// appleMerchantId:[params objectForKey:@"appleMerchantId"]
++// shippingMethods:nil
++// shippingContact:nil
++// shippingEditableFields:nil
++//   recurrent:false
++// additionalPaymentData:nil
++// receiptData:[params objectForKey:@"receiptData"]
++  //@{@"Email":@"a@test.ru", @"Taxation":@"osn",@"Items":@[@{@"Name":@"Название товара //1",@"Price":@100,@"Quantity":@1, @"Amount":@10000, @"Tax":@"vat0"},@{@"Name":@"Название товара //2",@"Price":@100,@"Quantity":@1,@"Amount":@10000, @"Tax":@"vat0"}]}
++
+     /**
+      * Open ApplePay view
+      */
+@@ -282,14 +375,11 @@ export class ASDKTinkoff {
+             orderId: params.orderId,
+             amount: params.amount,
+             description: params.description,
++            appleMerchantId: params.appleMerchantId,
+             email: params.email,
+             sendEmail: params.sendEmail,
+             customerKey: params.customerKey,
+-            recurrent: params.recurrent,
+-            additionalPaymentData: params.additionalPaymentData,
+             receiptData: params.receiptData,
+-            shopsData: params.shopsData,
+-            shopsReceiptsData: params.shopsReceiptsData,
+         })
+     }
+ 
+diff --git a/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.h b/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.h
+index 3853f70..96ba535 100644
+--- a/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.h
++++ b/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.h
+@@ -12,3 +12,4 @@
+ 
+ @end
+   
++  
+diff --git a/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.m b/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.m
+index 99f7c4a..351afa5 100644
+--- a/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.m
++++ b/node_modules/rn-asdk-tinkoff/ios/RNASDKTinkoff.m
+@@ -10,7 +10,46 @@
+ #import <ASDKCore/ASDKCore.h>
+ #import <ASDKUI/ASDKUI.h>
+ #import "ASDKCardIOScanner.h"
++//#import "JASidePanelController.h"
++//#import "UIViewController+JASidePanel.h"
++//#import <React/RCTViewManager.h>
+ 
++//@interface JApanelViewController : UIViewController
++//
++//@end
++//
++//@interface JApanelView : UIView
++//@property(nonatomic, strong)UIViewController* JApanelViewController;
++//@end
++//
++//@interface JApanel : RCTViewManager
++//@end
++//
++//@implementation JApanelViewController
++//- (void)viewDidLoad {
++//    [super viewDidLoad];
++//    // sweet, I can access my parent JASidePanelController as a property!
++//    [self.sidePanelController showCenterPanelAnimated:YES];
++//}
++//@end
++//@implementation JApanel
++//- (dispatch_queue_t)methodQueue
++//{
++//    return dispatch_get_main_queue();
++//
++//}
++//
++//- (instancetype)init
++//{
++//    self = [super init];
++//    return self;
++//}
++//
++//- (UIView *)view
++//{
++//  return [[JApanelView alloc] init];
++//}
++//@end
+ @implementation RNASDKTinkoff
+ 
+ - (dispatch_queue_t)methodQueue
+@@ -24,7 +63,7 @@ - (dispatch_queue_t)methodQueue
+ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NSString*)password publicKey:(NSString*)publicKey test:(BOOL)test
+ {
+     ASDKAcquiringSdk *acquiringSdk = [ASDKAcquiringSdk acquiringSdkWithTerminalKey:terminal
+-                                                                           payType:nil//@"O"//@"T"
++                                                                           payType:@"O"//@"T"//nil
+                                                                           password:password
+                                                                publicKeyDataSource:[[ASDKStringKeyCreator alloc] initWithPublicKeyString:publicKey]];
+     [acquiringSdk setDebug:test];
+@@ -46,7 +85,53 @@ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NS
+         resolve(@FALSE);
+     }
+ }
++// simple panel
++
++//RCT_EXPORT_METHOD(simplepanel)
++//{
++//    UIViewController *rootViewController = [UIApplication sharedApplication].delegate.window.rootViewController;
++//
++//}
+ 
++//presentAttachFormFromViewController
++RCT_EXPORT_METHOD(AttachCard:(NSDictionary*) params
++                  resolve:(RCTPromiseResolveBlock)resolve
++                  reject:(RCTPromiseRejectBlock)reject)
++{
++    UIViewController *rootViewController = [UIApplication sharedApplication].delegate.window.rootViewController;
++    
++    ASDKAcquiringSdk * acquiringSdk = [self
++                                       acquiringSdkWithTerminal:[params objectForKey:@"terminal"]
++                                       password:[params objectForKey:@"password"]
++                                       publicKey:[params objectForKey:@"publicKey"]
++                                       test:[[params objectForKey:@"test"] boolValue]];
++    //    presentAttachFormFromViewController
++    ASDKPaymentFormStarter * form = [ASDKPaymentFormStarter paymentFormStarterWithAcquiringSdk:acquiringSdk];
++            
++            ASDKDesignConfiguration * design = form.designConfiguration;
++            [design setStatusBarStyle:UIStatusBarStyleLightContent];
++            [design setModalPresentationStyle:UIModalPresentationPopover];
++            [design setNavigationBarColor:UIColor.whiteColor navigationBarItemsTextColor:UIColor.blackColor navigationBarStyle:UIBarStyleDefault];
++//    form.cardScanner = [ASDKCardIOScanner scanner];
++    [form presentAttachFormFromViewController:rootViewController
++                                    formTitle:[params objectForKey:@"formTitle"]
++                                    formHeader:[params objectForKey:@"formHeader"]
++                                    description:[params objectForKey:@"description"]
++                                    email:[params objectForKey:@"email"]
++                                    cardCheckType:[params objectForKey:@"cardCheckType"]
++                                    customerKey:[params objectForKey:@"customerKey"]
++                                    additionalData:[params objectForKey:@"additionalData"]
++                                    success:^(ASDKResponseAttachCard *result) {
++                                        NSDictionary *dictRes = @{
++                                                @"cardId":result.cardId,
++                                                };
++                                            resolve(dictRes);
++                                            }
++                                        cancelled:^{ resolve(NULL); }
++                                        error:^(ASDKAcquringSdkError *error) {
++                                            reject([NSString stringWithFormat:@"%ld", [error code]], [error errorMessage], error);
++                                                }];
++}
+ /*
+  * Оплата картой
+  */
+@@ -68,14 +153,51 @@ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NS
+     
+     NSDictionary * designParams = [params objectForKey:@"design"];
+     
+-    if (designParams) {
+-        ASDKDesignConfiguration * design = form.designConfiguration;
++        if (designParams) {
++            ASDKDesignConfiguration * design = form.designConfiguration;
++            [design setStatusBarStyle:UIStatusBarStyleLightContent];
++            [design setModalPresentationStyle:UIModalPresentationFormSheet];
++            //[rootViewController setTransitioningDelegate:<#(API_AVAILABLE(ios(7.0)) id<UIViewControllerTransitioningDelegate>)#>];
++            if ([designParams objectForKey:@"payButtonTitle"]) {
++                [design setPayButtonTitle:[designParams objectForKey:@"payButtonTitle"]];
++            }
++            /*
++             * @params: navigationBarStyle | navigationBarItemsTextColor | navigationBarStyle
++             */
++            if ([designParams objectForKey:@"navigationBarColor"] && [designParams objectForKey:@"navigationBarItemsTextColor"] && [designParams objectForKey:@"navigationBarStyle"]) {
++                NSString *lookup = [designParams objectForKey:@"navigationBarStyle"];
++                __block UIBarStyle style;
++                typedef void (^CaseBlock)(void);
++                NSDictionary *d = @{
++                    @"default":
++                    ^{
++                        style = UIBarStyleDefault;
++                    },
++                @"black":
++                    ^{
++                        style = UIBarStyleBlack;
++                    },
++                @"blackOpaque":
++                    ^{
++                        style = UIBarStyleBlackOpaque;
++                    },
++                @"translucent":
++                    ^{
++                        style = UIBarStyleBlackTranslucent;
++                    }
++            };
++            ((CaseBlock)d[lookup])(); // invoke the correct block of code
+ 
+-        if ([designParams objectForKey:@"payButtonTitle"]) {
+-            [design setPayButtonTitle:[designParams objectForKey:@"payButtonTitle"]];
++//            NSString *navigationBarColor = [designParams objectForKey:@"navigationBarColor"];
++//            CIColor *navigationBarColorCi = [CIColor colorWithString:navigationBarColor];
++//            UIColor *navigationBarColorCiColor = [UIColor colorWithRed:navigationBarColorCi.red green:navigationBarColorCi.green blue:navigationBarColorCi.blue alpha:navigationBarColorCi.alpha];
++//            NSString *navigationBarItemsTextColor = [designParams objectForKey:@"navigationBarItemsTextColor"];
++//            CIColor *navigationBarItemsTextColorCi = [CIColor colorWithString:navigationBarItemsTextColor];
++//            UIColor *navigationBarItemsTextColorCiColor = [UIColor colorWithRed:navigationBarItemsTextColorCi.red green:navigationBarColorCi.green blue:navigationBarItemsTextColorCi.blue alpha:navigationBarItemsTextColorCi.alpha];
++            [design setNavigationBarColor:[UIColor whiteColor] navigationBarItemsTextColor:[UIColor  blackColor] navigationBarStyle:style];
+         }
+-    }
+     
++    }
+     if ([params objectForKey:@"enableCardScanner"]) {
+         //Настройка сканнера карт
+         form.cardScanner = [ASDKCardIOScanner scanner];
+@@ -94,12 +216,52 @@ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NS
+                          additionalPaymentData:[params objectForKey:@"additionalPaymentData"]
+                                    receiptData:[params objectForKey:@"receiptData"]
+                                      shopsData:[params objectForKey:@"shopsData"]
+-                              shopsReceiptsData:[params objectForKey:@"shopsReceiptsData"]
+-                                       success:^(ASDKPaymentInfo *paymentInfo) { resolve(paymentInfo); }
++                             shopsReceiptsData:[params objectForKey:@"shopsReceiptsData"]
++                                       success:^(ASDKPaymentInfo *paymentInfo) {
++        NSDictionary *dictRes = @{
++            @"status":paymentInfo.status,
++            @"orderId":paymentInfo.orderId,
++            @"amount":paymentInfo.amount,
++            @"paymentId":paymentInfo.paymentId
++        };
++        resolve(dictRes);
++    } // null
+                                      cancelled:^{ resolve(NULL); }
+                                          error:^(ASDKAcquringSdkError *error) { reject([NSString stringWithFormat:@"%ld", [error code]], [error errorMessage], error); }];
+ }
+ 
++
++//if ([PayController isPayWithAppleAvailable])
++//    {
++//        PKContact *shippingContact = [[PKContact alloc] init];
++//        shippingContact.emailAddress = @"test@gmail.com";
++//        shippingContact.phoneNumber = [CNPhoneNumber phoneNumberWithStringValue:@"+74956481000"];
++//        CNMutablePostalAddress *postalAddress = [[CNMutablePostalAddress alloc] init];
++//        [postalAddress setStreet:@"Головинское шоссе, дом 5, корп. 1,"];
++//        [postalAddress setCountry:@"Россия"];
++//        [postalAddress setCity:@"Москва"];
++//        [postalAddress setPostalCode:@"125212"];
++//        [postalAddress setISOCountryCode:@"643"];
++//        shippingContact.postalAddress = [postalAddress copy];
++//
++//        [PayController buyWithApplePayAmount:self.item.cost
++//                                 description:self.item.title
++//                                       email:shippingContact.emailAddress
++//                             appleMerchantId:@"merchant.tcsbank.ApplePayTestMerchantId"
++//                             shippingMethods:nil //example @[[PKShippingMethod summaryItemWithLabel:@"Доставка" amount:[NSDecimalNumber decimalNumberWithString:@"300"]]]
++//                             shippingContact:shippingContact
++//                      shippingEditableFields:PKAddressFieldPostalAddress|PKAddressFieldName|PKAddressFieldEmail|PKAddressFieldPhone //PKAddressFieldNone
++//                       additionalPaymentData:nil
++//                                receiptData:@{@"Email":@"a@test.ru", @"Taxation":@"osn",
++//                                                @"Items":@[@{@"Name":@"Название товара 1",@"Price":@100,@"Quantity":@1, @"Amount":@100, @"Tax":@"vat10"},
++//                                                @{@"Name":@"Название товара 2",@"Price":@100,@"Quantity":@1,@"Amount":@100, @"Tax":@"vat118"}]}
++//                          fromViewController:self
++//                                     success:^(NSString *paymentId) { NSLog(@"%@", paymentId); }
++//                                   cancelled:^{ NSLog(@"Canceled"); }
++//                                       error:^(ASDKAcquringSdkError *error) {  NSLog(@"%@", error); }];
++//    }
++
++
+ /*
+  * Оплата ApplePay
+  */
+@@ -113,30 +275,75 @@ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NS
+                                        acquiringSdkWithTerminal:[params objectForKey:@"terminal"]
+                                        password:[params objectForKey:@"password"]
+                                        publicKey:[params objectForKey:@"publicKey"]
+-                                       test:[params objectForKey:@"test"]];
+-    
++                                       test:false];
+     
+     ASDKPaymentFormStarter * form = [ASDKPaymentFormStarter paymentFormStarterWithAcquiringSdk:acquiringSdk];
+-    
+-    [form payWithApplePayFromViewController:rootViewController
+-                                     amount:[params objectForKey:@"amount"]
+-                                    orderId:[params objectForKey:@"orderId"]
+-                                description:[params objectForKey:@"description"]
+-                                customerKey:[params objectForKey:@"customerKey"]
+-                                  sendEmail:[params objectForKey:@"sendEmail"]
+-                                      email:[params objectForKey:@"email"]
+-                            appleMerchantId:[params objectForKey:@"appleMerchantId"]
+-                            shippingMethods:nil
+-                            shippingContact:nil
+-                     shippingEditableFields:PKAddressFieldNone
+-                                  recurrent:[params objectForKey:@"recurrent"]
+-                      additionalPaymentData:[params objectForKey:@"additionalPaymentData"]
+-                                receiptData:[params objectForKey:@"receiptData"]
+-                                  shopsData:[[NSArray alloc] initWithObjects: [params objectForKey:@"shopsData"], nil]
+-                          shopsReceiptsData:[[NSArray alloc] initWithObjects: [params objectForKey:@"shopsReceiptsData"], nil]
+-                                    success:^(ASDKPaymentInfo *paymentInfo) { resolve(paymentInfo); }
+-                                  cancelled:^{ resolve(NULL); }
+-                                      error:^(ASDKAcquringSdkError *error) { reject([NSString stringWithFormat:@"%ld", [error code]], [error errorMessage], error); }];
++    if (@available(iOS 11.0, *)) {
++//        PKContact *shippingContact = [[PKContact alloc] init];
++//                NSSet<PKContactField> *fields = [NSSet set];
++//                    NSSet *fields = [[NSSet alloc] initWithObjects:
++//                             PKAddressFieldName,
++//                             PKContactFieldEmailAddress,
++//                             PKContactFieldPhoneNumber,
++//                              nil];
++//                shippingContact.emailAddress = @"test@gmail.com";
++//                shippingContact.phoneNumber = [CNPhoneNumber phoneNumberWithStringValue:@"+74956481000"];
++//                CNMutablePostalAddress *postalAddress = [[CNMutablePostalAddress alloc] init];
++//                [postalAddress setStreet:@"Головинское шоссе, дом 5, корп. 1,"];
++//                [postalAddress setCountry:@"Россия"];
++//                [postalAddress setCity:@"Москва"];
++//                [postalAddress setPostalCode:@"125212"];
++//                [postalAddress setISOCountryCode:@"643"];
++//                shippingContact.postalAddress = [postalAddress copy];
++        [form payUsingApplePayFromViewController:rootViewController
++                                          amount:[params objectForKey:@"amount"]
++                                         orderId:[params objectForKey:@"orderId"]
++                                     description:[params objectForKey:@"description"]
++                                     customerKey:[params objectForKey:@"customerKey"]
++                                       sendEmail:true
++                                           email:[params objectForKey:@"email"]
++                                 appleMerchantId:[params objectForKey:@"appleMerchantId"]
++                                 shippingMethods:nil
++                                 shippingContact:nil
++                          shippingEditableFields:nil
++                                       recurrent:false
++                           additionalPaymentData:nil
++                                     receiptData:[params objectForKey:@"receiptData"]
++         //@{@"Email":@"a@test.ru", @"Taxation":@"osn",@"Items":@[@{@"Name":@"Название товара //1",@"Price":@100,@"Quantity":@1, @"Amount":@10000, @"Tax":@"vat0"},@{@"Name":@"Название товара //2",@"Price":@100,@"Quantity":@1,@"Amount":@10000, @"Tax":@"vat0"}]}
++                                       shopsData:nil
++                               shopsReceiptsData:nil
++                                         success:^(ASDKPaymentInfo *paymentInfo) {
++                                        NSDictionary *dictRes = @{
++                                             @"status":paymentInfo.status,
++                                             @"orderId":paymentInfo.orderId,
++                                             @"amount":paymentInfo.amount,
++                                             @"paymentId":paymentInfo.paymentId
++                                         };
++                                         resolve(dictRes); }
++                                       cancelled:^{ resolve(NULL); }
++                                           error:^(ASDKAcquringSdkError *error) { reject([NSString stringWithFormat:@"%ld", [error code]], [error errorMessage], error); }];
++    } else {
++        // Fallback on earlier versions
++    }
++//    [form payWithApplePayFromViewController:rootViewController
++//                                     amount:[params objectForKey:@"amount"]
++//                                    orderId:[params objectForKey:@"orderId"]
++//                                description:[params objectForKey:@"description"]
++//                                customerKey:[params objectForKey:@"customerKey"]
++//                                  sendEmail:[params objectForKey:@"sendEmail"]
++//                                      email:[params objectForKey:@"email"]
++//                            appleMerchantId:[params objectForKey:@"appleMerchantId"]
++//                            shippingMethods:nil
++//                            shippingContact:nil
++//                     shippingEditableFields:PKAddressFieldNone
++//                                  recurrent:[params objectForKey:@"recurrent"]
++//                      additionalPaymentData:[params objectForKey:@"additionalPaymentData"]
++//                                receiptData:[params objectForKey:@"receiptData"]
++//                                  shopsData:[[NSArray alloc] initWithObjects: [params objectForKey:@"shopsData"], nil]
++//                          shopsReceiptsData:[[NSArray alloc] initWithObjects: [params objectForKey:@"shopsReceiptsData"], nil]
++//                                    success:^(ASDKPaymentInfo *paymentInfo) { resolve(paymentInfo); }
++//                                  cancelled:^{ resolve(NULL); }
++//                                      error:^(ASDKAcquringSdkError *error) { reject([NSString stringWithFormat:@"%ld", [error code]], [error errorMessage], error); }];
+ }
+ 
+ /*
+@@ -156,7 +363,7 @@ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NS
+                              rebillId:[params objectForKey:@"rebillId"]
+                               success:^(ASDKPaymentInfo *paymentInfo, ASDKPaymentStatus status) { resolve(paymentInfo); }
+                               failure:^(ASDKAcquringSdkError *error) { reject([NSString stringWithFormat:@"%ld", (long)[error code]], [error errorMessage], error); }
+-     ];
++    ];
+ }
+ 
+ /*
+@@ -176,7 +383,7 @@ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NS
+     [acquiringSdk getCardListWithCustomerKey:[params objectForKey:@"customerKey"]
+                                      success:^(ASDKGetCardListResponse *response) { resolve(response); }
+                                      failure:^(ASDKAcquringSdkError *error) { reject([NSString stringWithFormat:@"%ld", (long)[error code]], [error errorMessage], error); }
+-     ];
++    ];
+ }
+ 
+ /*
+@@ -196,7 +403,7 @@ - (ASDKAcquiringSdk *)acquiringSdkWithTerminal: (NSString*)terminal password:(NS
+                                      cardId:[params objectForKey:@"cardId"]
+                                     success:^(ASDKRemoveCardResponse *response) { resolve(response); }
+                                     failure:^(ASDKAcquringSdkError *error) { reject([NSString stringWithFormat:@"%ld", (long)[error code]], [error errorMessage], error); }
+-     ];
++    ];
+ }
+ 
+ @end
+\ No newline at end of file
