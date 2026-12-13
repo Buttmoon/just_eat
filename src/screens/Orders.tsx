@@ -50,7 +50,7 @@ var address_from_delivery = {};
 var item: any = [];
 var contact: any = [];
 var price_array = [];
-var google_api_key = "AIzaSyAhCd1mxv56agdQv43Jw6Oj0ds3dsIqE8Mw";
+var google_api_key = "";
 
 
 async function GetPrePiceOfDelivery(item: any, address_from_delivery: any, address_to_delivery: any) {

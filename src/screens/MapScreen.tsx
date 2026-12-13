@@ -185,7 +185,7 @@ const Map2 = ({ navigation }: Props) => {
             waiter  = setTimeout(()=>{
                 Geocoder.geocodeAddress(txt, {
                     locale: 'ru',
-                    apiKey:"AIzaSyC3ieKYt08WsPnUfycfIMILj8g-MoeKPjM",
+                    apiKey:"",
                     fallbackToGoogle:true,
                     maxResults:5,
                     regionIos:{

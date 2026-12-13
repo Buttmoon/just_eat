@@ -15,7 +15,7 @@
     "build-ios-man": "cd ios && xcodebuild -project pimstea.xcodeproj -configuration Debug -scheme pimstea -destination id=73F31022-7035-4689-AC3E-3A99E5AD6431 -derivedDataPath build/pimstea && cd ..",
     "postinstall": "patch-package",
     "clear": "rm -rf $TMPDIR/react-native-packager-cache-* && rm -rf $TMPDIR/metro-bundler-cache-*",
-    "testapp": "ta-cli publish --release=ios --app_id=qLEMkKp2Ww --api_token=6dbf688d-3176-4b5a-a4c3-93a753589cff --ipa=/Users/mac/Desktop/payload/Payload.ipa --notify=yes"
+    "testapp": "echo Release disabled in this example && exit 1"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^1.15.11",
